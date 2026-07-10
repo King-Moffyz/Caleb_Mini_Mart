@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caleb Supermarket — Student Prices, No Wahala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chalk-green: #16302A;
+    --chalk-green-dark: #0E211D;
+    --price-yellow: #F2C245;
+    --kraft-tan: #D98C4A;
+    --receipt-cream: #F7F1E3;
+    --marker-red: #D6483C;
+    --line: rgba(247,241,227,0.16);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk-green);
+    color:var(--receipt-cream);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Archivo Black',sans-serif; text-transform:uppercase; line-height:1.05;}
+  .mono{font-family:'Space Mono',monospace;}
+  a{color:inherit;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 24px;}
+
+  /* chalk dust texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(rgba(247,241,227,0.03) 1px, transparent 1px);
+    background-size:3px 3px;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--chalk-green-dark);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:1100px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Archivo Black',sans-serif;
+    font-size:1.3rem;
+    letter-spacing:0.5px;
+  }
+  .logo span{color:var(--price-yellow);}
+  .navlinks{display:flex; gap:28px; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.08em; font-weight:600;}
+  .navlinks a{text-decoration:none; opacity:0.85; transition:opacity .2s;}
+  .navlinks a:hover{opacity:1; color:var(--price-yellow);}
+  .navlinks{display:none;}
+  @media(min-width:720px){.navlinks{display:flex;}}
+  .nav-cta{
+    background:var(--price-yellow); color:var(--chalk-green-dark);
+    font-family:'Space Mono',monospace; font-weight:700; font-size:0.8rem;
+    padding:9px 16px; border-radius:3px; text-decoration:none;
+    text-transform:uppercase; letter-spacing:0.05em;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:90px 24px 70px;
+    background:
+      linear-gradient(180deg, var(--chalk-green) 0%, var(--chalk-green) 100%);
+    border-bottom: 6px solid var(--price-yellow);
+    overflow:hidden;
+  }
+  .hero-inner{
+    max-width:1100px; margin:0 auto;
+    display:grid; grid-template-columns:1fr; gap:40px; align-items:center;
+    position:relative; z-index:2;
+  }
+  @media(min-width:860px){ .hero-inner{grid-template-columns:1.15fr 0.85fr;} }
+
+  .eyebrow{
+    font-family:'Space Mono',monospace; font-size:0.8rem; letter-spacing:0.15em;
+    color:var(--price-yellow); text-transform:uppercase; margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:"●"; color:var(--marker-red); font-size:0.6rem;}
+
+  .hero h1{
+    font-size:clamp(2.4rem, 6vw, 4.2rem);
+    color:var(--receipt-cream);
+  }
+  .hero h1 .accent{color:var(--price-yellow);}
+  .hero h1 .strike{
+    color:var(--marker-red);
+    text-decoration:line-through;
+    text-decoration-thickness:4px;
+  }
+  .hero p.sub{
+    margin-top:22px; font-size:1.08rem; max-width:46ch; opacity:0.88; line-height:1.6;
+  }
+  .hero-ctas{display:flex; gap:14px; margin-top:32px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--price-yellow); color:var(--chalk-green-dark);
+    font-weight:700; padding:14px 26px; border-radius:4px; text-decoration:none;
+    font-size:0.95rem; box-shadow:4px 4px 0 var(--marker-red);
+    transition:transform .15s ease;
+  }
+  .btn-primary:hover{transform:translate(-2px,-2px);}
+  .btn-secondary{
+    border:1.5px solid var(--receipt-cream); color:var(--receipt-cream);
+    padding:14px 26px; border-radius:4px; text-decoration:none; font-size:0.95rem; font-weight:600;
+    opacity:0.9;
+  }
+  .btn-secondary:hover{opacity:1; border-color:var(--price-yellow); color:var(--price-yellow);}
+
+  /* Receipt card — signature element in hero */
+  .receipt{
+    background:var(--receipt-cream);
+    color:var(--chalk-green-dark);
+    padding:26px 22px 30px;
+    font-family:'Space Mono',monospace;
+    box-shadow:0 18px 40px rgba(0,0,0,0.35);
+    transform:rotate(2.5deg);
+    position:relative;
+  }
+  .receipt::before{
+    content:"";
+    position:absolute; left:0; right:0; top:-8px; height:16px;
+    background:
+      linear-gradient(135deg, var(--receipt-cream) 25%, transparent 25%) 0 0,
+      linear-gradient(-135deg, var(--receipt-cream) 25%, transparent 25%) 0 0;
+    background-size:16px 16px;
+  }
+  .receipt::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-8px; height:16px;
+    background:
+      linear-gradient(45deg, var(--receipt-cream) 25%, transparent 25%) 0 100%,
+      linear-gradient(-45deg, var(--receipt-cream) 25%, transparent 25%) 0 100%;
+    background-size:16px 16px;
+  }
+  .receipt-head{
+    text-align:center; font-family:'Archivo Black',sans-serif;
+    font-size:1.05rem; letter-spacing:0.03em; margin-bottom:4px;
+  }
+  .receipt-sub{text-align:center; font-size:0.7rem; opacity:0.6; margin-bottom:16px;}
+  .receipt-line{
+    display:flex; justify-content:space-between; font-size:0.85rem;
+    padding:7px 0; border-bottom:1px dashed rgba(22,48,42,0.25);
+  }
+  .receipt-line .was{opacity:0.45; text-decoration:line-through; margin-right:8px;}
+  .receipt-line .now{color:var(--marker-red); font-weight:700;}
+  .receipt-total{
+    display:flex; justify-content:space-between; margin-top:14px; padding-top:12px;
+    border-top:2px solid var(--chalk-green-dark); font-weight:700; font-size:0.95rem;
+  }
+  .receipt-stamp{
+    margin-top:16px; text-align:center; font-size:0.68rem; letter-spacing:0.1em;
+    color:var(--marker-red); border:1.5px dashed var(--marker-red); padding:6px;
+    transform:rotate(-1.5deg);
+  }
+
+  /* ---------- MARQUEE ---------- */
+  .marquee{
+    background:var(--price-yellow); color:var(--chalk-green-dark);
+    overflow:hidden; white-space:nowrap; padding:10px 0;
+    border-bottom:1px solid var(--chalk-green-dark);
+  }
+  .marquee-track{
+    display:inline-block; font-family:'Space Mono',monospace; font-weight:700;
+    font-size:0.85rem; letter-spacing:0.06em;
+    animation:scroll 22s linear infinite;
+  }
+  .marquee-track span{margin:0 22px;}
+  @keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+  @media (prefers-reduced-motion: reduce){ .marquee-track{animation:none;} }
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{padding:80px 24px; position:relative; z-index:2;}
+  .sec-eyebrow{
+    font-family:'Space Mono',monospace; font-size:0.78rem; color:var(--kraft-tan);
+    text-transform:uppercase; letter-spacing:0.15em; margin-bottom:10px;
+  }
+  .sec-title{font-size:clamp(1.7rem,4vw,2.6rem); max-width:20ch;}
+  .sec-title .hl{color:var(--price-yellow);}
+
+  /* ---------- WHY / FEATURES as receipt items ---------- */
+  .why{background:var(--chalk-green-dark);}
+  .why-grid{
+    margin-top:44px; display:grid; grid-template-columns:1fr; gap:0;
+    border-top:1px solid var(--line);
+  }
+  @media(min-width:720px){ .why-grid{grid-template-columns:repeat(3,1fr);} }
+  .why-item{
+    padding:28px 22px; border-bottom:1px solid var(--line);
+    border-right:1px solid var(--line);
+  }
+  .why-item .qty{font-family:'Space Mono',monospace; color:var(--kraft-tan); font-size:0.8rem;}
+  .why-item h3{font-size:1.15rem; margin:10px 0 10px; text-transform:none; font-family:'Inter',sans-serif; font-weight:700;}
+  .why-item p{font-size:0.92rem; opacity:0.78; line-height:1.55;}
+
+  /* ---------- CATEGORIES ---------- */
+  .categories{background:var(--chalk-green);}
+  .cat-grid{
+    margin-top:44px; display:grid; grid-template-columns:repeat(2,1fr); gap:16px;
+  }
+  @media(min-width:720px){ .cat-grid{grid-template-columns:repeat(4,1fr);} }
+  .cat-tag{
+    background:var(--receipt-cream); color:var(--chalk-green-dark);
+    padding:22px 18px; border-radius:2px; position:relative;
+    box-shadow:3px 3px 0 rgba(0,0,0,0.25);
+    transition:transform .15s ease;
+  }
+  .cat-tag:hover{transform:translateY(-4px);}
+  .cat-tag::before{
+    content:""; position:absolute; top:14px; right:14px;
+    width:10px; height:10px; border-radius:50%; background:var(--chalk-green);
+    box-shadow:0 0 0 2px var(--receipt-cream), 0 0 0 3px var(--chalk-green-dark);
+  }
+  .cat-tag .cat-name{font-family:'Archivo Black',sans-serif; font-size:1rem; margin-bottom:6px;}
+  .cat-tag .cat-desc{font-size:0.8rem; opacity:0.7; line-height:1.4;}
+  .cat-tag .cat-price{
+    margin-top:14px; font-family:'Space Mono',monospace; font-weight:700; font-size:0.85rem;
+    color:var(--marker-red);
+  }
+
+  /* ---------- STUDENT ID / DISCOUNT SIGNATURE ---------- */
+  .idcard-section{
+    background:var(--kraft-tan); color:var(--chalk-green-dark);
+    padding:80px 24px;
+  }
+  .id-wrap{
+    max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr; gap:44px; align-items:center;
+  }
+  @media(min-width:860px){ .id-wrap{grid-template-columns:1fr 1fr;} }
+  .idcard-section .sec-eyebrow{color:var(--chalk-green-dark); opacity:0.65;}
+  .idcard-section h2{color:var(--chalk-green-dark);}
+  .idcard-section p.body-text{margin-top:18px; font-size:1rem; line-height:1.65; max-width:48ch;}
+
+  .punchcard{
+    background:var(--chalk-green-dark); color:var(--receipt-cream);
+    padding:30px; border-radius:8px; position:relative;
+    box-shadow:0 16px 34px rgba(0,0,0,0.3);
+  }
+  .punchcard::before{
+    content:""; position:absolute; left:-14px; top:50%; transform:translateY(-50%);
+    width:28px; height:28px; border-radius:50%; background:var(--kraft-tan);
+  }
+  .punchcard::after{
+    content:""; position:absolute; right:-14px; top:50%; transform:translateY(-50%);
+    width:28px; height:28px; border-radius:50%; background:var(--kraft-tan);
+  }
+  .punch-head{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px;}
+  .punch-head .p-title{font-family:'Archivo Black',sans-serif; font-size:1.2rem;}
+  .punch-head .p-tag{
+    font-family:'Space Mono',monospace; font-size:0.72rem; color:var(--price-yellow);
+    border:1px solid var(--price-yellow); padding:3px 8px; border-radius:20px;
+  }
+  .punch-rows{display:flex; flex-direction:column; gap:12px;}
+  .punch-row{display:flex; align-items:center; gap:12px; font-size:0.88rem;}
+  .punch-dot{
+    width:22px; height:22px; border-radius:50%; border:1.5px dashed rgba(247,241,227,0.4);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.7rem;
+    color:var(--price-yellow); font-family:'Space Mono',monospace;
+  }
+  .punch-row.done .punch-dot{background:var(--price-yellow); color:var(--chalk-green-dark); border-style:solid;}
+  .punch-row span.label{opacity:0.9;}
+
+  /* ---------- DELIVERY / HOSTEL BLOCK ---------- */
+  .delivery{background:var(--chalk-green-dark);}
+  .delivery-grid{
+    margin-top:44px; display:grid; grid-template-columns:1fr; gap:26px;
+  }
+  @media(min-width:720px){ .delivery-grid{grid-template-columns:repeat(3,1fr);} }
+  .step{
+    padding:26px; border:1px solid var(--line); border-radius:6px;
+    position:relative;
+  }
+  .step .step-mono{font-family:'Space Mono',monospace; color:var(--price-yellow); font-size:0.78rem;}
+  .step h3{font-family:'Inter',sans-serif; text-transform:none; font-size:1.1rem; font-weight:700; margin:12px 0 8px;}
+  .step p{font-size:0.9rem; opacity:0.78; line-height:1.55;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--chalk-green-dark);
+    border-top:6px solid var(--price-yellow);
+    padding:56px 24px 30px;
+  }
+  .foot-grid{
+    max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr; gap:36px;
+  }
+  @media(min-width:720px){ .foot-grid{grid-template-columns:1.3fr 1fr 1fr;} }
+  footer h3{font-size:0.95rem; font-family:'Inter',sans-serif; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px; color:var(--price-yellow);}
+  footer p, footer li{font-size:0.9rem; opacity:0.82; line-height:1.7;}
+  footer ul{list-style:none;}
+  footer .foot-logo{font-family:'Archivo Black',sans-serif; font-size:1.4rem; margin-bottom:12px;}
+  footer .foot-logo span{color:var(--price-yellow);}
+  .foot-bottom{
+    max-width:1100px; margin:40px auto 0; padding-top:22px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-size:0.78rem; opacity:0.55; font-family:'Space Mono',monospace;
+  }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{outline:2px solid var(--price-yellow); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">CALEB<span>.</span></div>
+    <div class="navlinks">
+      <a href="#why">Why Us</a>
+      <a href="#categories">Categories</a>
+      <a href="#student-deal">Student Deal</a>
+      <a href="#delivery">Delivery</a>
+    </div>
+    <a class="nav-cta" href="#student-deal">Get ID Discount</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">Now serving hostels &amp; off-campus lodges</div>
+      <h1>Big supermarket<br>prices. <span class="strike">₦₦₦</span><br><span class="accent">Small student budget.</span></h1>
+      <p class="sub">Caleb Supermarket stocks everything a student actually runs out of — rice, indomie, provisions, toiletries, data top-up cards — at prices that don't wreck your allowance. Flash your student ID, pay less.</p>
+      <div class="hero-ctas">
+        <a class="btn-primary" href="#student-deal">Claim Student Discount</a>
+        <a class="btn-secondary" href="#categories">See What's In Stock</a>
+      </div>
+    </div>
+
+    <div class="receipt">
+      <div class="receipt-head">TODAY'S BOARD</div>
+      <div class="receipt-sub">STUDENT PRICES — VALID WITH ID</div>
+      <div class="receipt-line"><span>Rice, 5 paint (derica)</span><span><span class="was">₦4,500</span><span class="now">₦3,800</span></span></div>
+      <div class="receipt-line"><span>Indomie, carton</span><span><span class="was">₦6,200</span><span class="now">₦5,400</span></span></div>
+      <div class="receipt-line"><span>Milo, 400g</span><span><span class="was">₦3,100</span><span class="now">₦2,650</span></span></div>
+      <div class="receipt-line"><span>Sachet water, pack</span><span><span class="was">₦500</span><span class="now">₦400</span></span></div>
+      <div class="receipt-line"><span>Toiletries bundle</span><span><span class="was">₦2,800</span><span class="now">₦2,300</span></span></div>
+      <div class="receipt-total"><span>Total saved</span><span>₦2,950</span></div>
+      <div class="receipt-stamp">★ SHOW ID AT TILL ★</div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>★ FRESH STOCK EVERY MONDAY</span>
+    <span>★ HOSTEL DELIVERY BY 6PM</span>
+    <span>★ STUDENT ID = INSTANT DISCOUNT</span>
+    <span>★ BUY IN BULK, SPLIT WITH ROOMMATES</span>
+    <span>★ FRESH STOCK EVERY MONDAY</span>
+    <span>★ HOSTEL DELIVERY BY 6PM</span>
+    <span>★ STUDENT ID = INSTANT DISCOUNT</span>
+    <span>★ BUY IN BULK, SPLIT WITH ROOMMATES</span>
+  </div>
+</div>
+
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="sec-eyebrow">Why students choose Caleb</div>
+    <h2 class="sec-title">Three things every <span class="hl">broke-but-hungry</span> student needs</h2>
+    <div class="why-grid">
+      <div class="why-item">
+        <div class="qty">01 — PRICE</div>
+        <h3>No end-of-session shock</h3>
+        <p>Marked-down student prices on the essentials — no haggling, no "oga add small" negotiation at the till.</p>
+      </div>
+      <div class="why-item">
+        <div class="qty">02 — LOCATION</div>
+        <h3>Walking distance from campus</h3>
+        <p>No need to load a bike just to buy garri. We're close enough to restock between lectures.</p>
+      </div>
+      <div class="why-item">
+        <div class="qty">03 — TRUST</div>
+        <h3>What's on the shelf is what you get</h3>
+        <p>No expired stock, no swapped brands. Every price on the board matches what you pay at the till.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="categories" id="categories">
+  <div class="wrap">
+    <div class="sec-eyebrow">What's in stock</div>
+    <h2 class="sec-title">Your <span class="hl">hostel shopping list</span>, sorted</h2>
+    <div class="cat-grid">
+      <div class="cat-tag">
+        <div class="cat-name">Provisions</div>
+        <div class="cat-desc">Rice, garri, indomie, spaghetti, seasoning</div>
+        <div class="cat-price">from ₦400</div>
+      </div>
+      <div class="cat-tag">
+        <div class="cat-name">Drinks &amp; Water</div>
+        <div class="cat-desc">Sachet &amp; bottled water, soft drinks, juice</div>
+        <div class="cat-price">from ₦150</div>
+      </div>
+      <div class="cat-tag">
+        <div class="cat-name">Toiletries</div>
+        <div class="cat-desc">Soap, tissue, sanitary items, detergent</div>
+        <div class="cat-price">from ₦300</div>
+      </div>
+      <div class="cat-tag">
+        <div class="cat-name">Snacks</div>
+        <div class="cat-desc">Biscuits, chin-chin, sweets, chocolate</div>
+        <div class="cat-price">from ₦200</div>
+      </div>
+      <div class="cat-tag">
+        <div class="cat-name">Airtime &amp; Data</div>
+        <div class="cat-desc">All networks, recharge cards, data pins</div>
+        <div class="cat-price">from ₦100</div>
+      </div>
+      <div class="cat-tag">
+        <div class="cat-name">Cooking Essentials</div>
+        <div class="cat-desc">Oil, salt, Maggi, pepper, onions</div>
+        <div class="cat-price">from ₦250</div>
+      </div>
+      <div class="cat-tag">
+        <div class="cat-name">Stationery</div>
+        <div class="cat-desc">Notebooks, pens, printing paper</div>
+        <div class="cat-price">from ₦150</div>
+      </div>
+      <div class="cat-tag">
+        <div class="cat-name">Room Basics</div>
+        <div class="cat-desc">Bulbs, extension boxes, buckets</div>
+        <div class="cat-price">from ₦500</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="idcard-section" id="student-deal">
+  <div class="id-wrap">
+    <div>
+      <div class="sec-eyebrow">The student deal</div>
+      <h2 class="sec-title">One ID card. Discount at every visit.</h2>
+      <p class="body-text">Bring your valid student ID card to the till once, and it's linked to your discount for the whole session — no app, no sign-up form, no data wahala. Just show it and save.</p>
+      <div class="hero-ctas">
+        <a class="btn-primary" href="#delivery" style="box-shadow:4px 4px 0 var(--chalk-green-dark);">See How Delivery Works</a>
+      </div>
+    </div>
+    <div class="punchcard">
+      <div class="punch-head">
+        <div class="p-title">Caleb Student Card</div>
+        <div class="p-tag">ACTIVE</div>
+      </div>
+      <div class="punch-rows">
+        <div class="punch-row done"><div class="punch-dot">✓</div><span class="label">Show valid student ID at till</span></div>
+        <div class="punch-row done"><div class="punch-dot">✓</div><span class="label">Discount applied automatically</span></div>
+        <div class="punch-row"><div class="punch-dot">3</div><span class="label">Valid for the full academic session</span></div>
+        <div class="punch-row"><div class="punch-dot">4</div><span class="label">Works for you and hostel roommates on shared orders</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="delivery" id="delivery">
+  <div class="wrap">
+    <div class="sec-eyebrow">Hostel &amp; lodge delivery</div>
+    <h2 class="sec-title">Too deep in an assignment to come out? We'll bring it.</h2>
+    <div class="delivery-grid">
+      <div class="step">
+        <div class="step-mono">STEP 01</div>
+        <h3>Call or WhatsApp your list</h3>
+        <p>Send your shopping list to our line — even a rough voice note works. No app to download.</p>
+      </div>
+      <div class="step">
+        <div class="step-mono">STEP 02</div>
+        <h3>We pack it same-hour</h3>
+        <p>Orders placed before 4pm are packed and priced with your student discount applied.</p>
+      </div>
+      <div class="step">
+        <div class="step-mono">STEP 03</div>
+        <h3>Delivered to your gate</h3>
+        <p>Dropped at your hostel gate or lodge by 6pm, with the receipt matching what you were quoted.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-logo">CALEB<span>.</span></div>
+      <p>Caleb Supermarket is the shop between your lecture hall and your hostel — stocked for how students actually live, priced for how students actually spend.</p>
+    </div>
+    <div>
+      <h3>Visit Us</h3>
+      <ul>
+        <li>Along Campus Road, opposite the main gate</li>
+        <li>Open Mon–Sat, 7am – 10pm</li>
+        <li>Sunday, 10am – 8pm</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Reach Us</h3>
+      <ul>
+        <li>WhatsApp orders: 080X XXX XXXX</li>
+        <li>Delivery cutoff: 4:00pm daily</li>
+        <li>Bulk/roommate orders welcome</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 Caleb Supermarket</span>
+    <span>Prices subject to daily stock board</span>
+  </div>
+</footer>
+
+</body>
+</html>
